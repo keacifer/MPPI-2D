@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <!-- 加载 camera_turret 机器人描述 -->
+  <param name="robot_description" textfile="$(find camera_turret)/urdf/camera_turret.urdf"/>
+  
+  
+
+  <!-- 启动 Gazebo 空世界 -->
+  <!-- /opt/ros/noetic/share/gazebo_ros/launch -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find camera_turret)/worlds/no_g.world"/>
+  </include>
+  <!-- 在 Gazebo 中生成 camera_turret -->
+  <node name="spawn_camera" pkg="gazebo_ros" type="spawn_model"
+        args="-param robot_description -urdf -model camera_turret" />
+
+  <!-- 加载控制器参数 -->
+  <rosparam file="$(find camera_turret)/controllers.yaml" command="load"/>
+
+  <!-- 启动控制器 -->
+  <node name="controller_spawner" pkg="controller_manager" type="spawner"
+        args="position_controller1 position_controller2 joint_state_controller"/>
+
+  <!-- 相机图像可视化 -->
+  <!-- <node name="image_view_node" pkg="image_view" type="image_view"
+        args="image:=/camera1/image_raw"/> -->
+      <!-- Load image_view_node to visualize camera's output with red crosshair at center -->
+      <!-- <node name="image_view_node" pkg="image_view" type="image_view" output="screen">
+      <param name="image" value="/camera1/image_raw" />
+      <param name="draw_crosshair" value="true" />
+      <param name="autosize" value="true" />
+      </node> -->
+  <node name="crosshair_overlay" pkg="camera_turret" type="crosshair_overlay.py" output="screen"/>
+  <!-- 在 Gazebo 中生成红色球体 -->
+  <node name="spawn_red_ball" pkg="gazebo_ros" type="spawn_model" output="screen"
+        args="-sdf -model red_ball -file $(find camera_turret)/models/red_ball/model.sdf -x 5 -y 0 -z 4"/>
+   <node name="spawn_box" pkg="gazebo_ros" type="spawn_model" output="screen"
+        args="-sdf -model box -file $(find camera_turret)/models/box/model.sdf -x 20 -y 0 -z 0.5"/>
+
+
+</launch>
